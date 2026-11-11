@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pay to Win Chess</title>
+    <link rel="stylesheet" href="https://unpkg.com/chessground@9.0.4/assets/chessground.base.css">
+    <link rel="stylesheet" href="https://unpkg.com/chessground@9.0.4/assets/chessground.cburnett.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="layout-wrapper">
+        <div class="board-section" style="position: relative;">
+            <div id="myBoard"></div>
+            <div id="floating-text-container"></div>
+
+            <div id="game-over-modal" class="hidden">
+                <span id="close-modal" class="close-button">&times;</span>
+                <h2 id="game-over-title">Checkmate!</h2>
+                <p id="game-over-subtitle">The bot wins.</p>
+                <div id="revive-section">
+                    <p id="revive-timer">Revive available for <span id="countdown">10</span>s</p>
+                    <button id="revive-btn">Revive King ($50,000)</button>
+                </div>
+                <button onclick="location.reload()">Play Again</button>
+            </div>
+
+            <div class="mode-bar">
+                <button id="open-editor-btn" class="mode-btn">🛠 Custom Board Editor</button>
+            </div>
+        </div>
+
+        <div class="sidebar-section" id="game-sidebar">
+            <div class="player-card">
+                <div class="player-info">
+                    <img src="{{ url_for('static', filename='Stockfish.webp') }}" alt="Stockfish" class="player-avatar-large">
+                    <div class="player-text">
+                        <span class="player-name">Stockfish</span>
+                        <span id="bot-elo-display" class="player-details" style="color: #ff5252;">3200 ELO</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="money-display">
+                <span class="money-icon">💰</span>
+                <span id="money-amount">$500,000</span>
+            </div>
+
+            <div class="middle-controls-group">
+                <div class="controls-panel">
+                    <button onclick="goToMove(0)" title="Start">|&lt;</button>
+                    <button onclick="changeMove(-1)" title="Previous">&lt;</button>
+                    <button onclick="changeMove(1)" title="Next">&gt;</button>
+                    <button onclick="goToMove('end')" title="Current Position">&gt;|</button>
+                </div>
+                <button id="undo-btn" class="action-btn">Undo Move ($20,000)</button>
+            </div>
+
+            <div class="shop-panel">
+                <h3>Piece Shop</h3>
+                <div class="shop-items">
+                    <div class="shop-item" data-piece="p">
+                        <span class="piece-symbol">♙</span>
+                        <span class="piece-cost">$10,000</span>
+                    </div>
+                    <div class="shop-item" data-piece="n">
+                        <span class="piece-symbol">♘</span>
+                        <span class="piece-cost">$30,000</span>
+                    </div>
+                    <div class="shop-item" data-piece="b">
+                        <span class="piece-symbol">♗</span>
+                        <span class="piece-cost">$30,000</span>
+                    </div>
+                    <div class="shop-item" data-piece="r">
+                        <span class="piece-symbol">♖</span>
+                        <span class="piece-cost">$50,000</span>
+                    </div>
+                    <div class="shop-item" data-piece="q">
+                        <span class="piece-symbol">♕</span>
+                        <span class="piece-cost">$90,000</span>
+                    </div>
+                </div>
+                <p class="shop-hint" id="shop-hint">Buy your army! Select a piece, then click an empty square</p>
+            </div>
+
+            <div class="player-card">
+                <div class="player-info">
+                    <img src="{{ url_for('static', filename='TheCheckmateChampion.png') }}" alt="CheckmateChampion" class="player-avatar-large">
+                    <div class="player-text">
+                        <span class="player-name">MrCheckmateChampion</span>
+                        <span class="player-details" style="color: #60a5fa;">800 ELO</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Board Editor (replaces the sidebar while active) -->
+        <div class="sidebar-section hidden" id="editor-panel">
+            <div class="editor-card">
+                <h3>🛠 Custom Board Editor</h3>
+                <p class="editor-hint" id="editor-hint">Drag pieces to move them. Drag a piece off the board to delete it.</p>
+            </div>
+
+            <div class="editor-card">
+                <div class="palette-label">White</div>
+                <div class="palette-row" id="palette-white"></div>
+                <div class="palette-label">Black</div>
+                <div class="palette-row" id="palette-black"></div>
+                <div class="palette-label">Tools</div>
+                <div class="palette-row">
+                    <button type="button" class="tool-btn utility selected" data-tool="move">✋ Move</button>
+                    <button type="button" class="tool-btn utility" data-tool="erase">🧹 Erase</button>
+                </div>
+            </div>
+
+            <div class="editor-card">
+                <div class="preset-row">
+                    <button type="button" class="editor-btn" data-preset="clear">Clear</button>
+                    <button type="button" class="editor-btn" data-preset="standard">Standard</button>
+                    <button type="button" class="editor-btn" data-preset="payToWin">Pay-to-Win</button>
+                </div>
+                <label class="money-field">Starting money ($)
+                    <input type="number" id="custom-money" value="500000" min="0" step="10000">
+                </label>
+            </div>
+
+            <p class="editor-error" id="editor-error"></p>
+
+            <div class="editor-actions">
+                <button type="button" id="editor-start" class="editor-start">▶ Start Game</button>
+                <button type="button" id="editor-cancel" class="editor-cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <script type="module" src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
