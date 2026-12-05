@@ -11,6 +11,11 @@ let selectedShopPiece = null;
 let reviveTimer = null;
 let reviveCountdown = 10;
 
+// Game mode state (set by the server)
+let gameMode = 'classic';
+let gameIncome = 0;
+let movesSurvived = 0;
+
 // Custom Board Editor state
 let editorActive = false;
 let editorTool = 'move'; // 'move' | 'erase' | '<color>-<role>' e.g. 'white-queen'
@@ -34,11 +39,23 @@ function getLegalDestinations(gameInstance) {
     return dests;
 }
 
-function updateMoneyDisplay() {
-    document.getElementById('money-amount').innerText = '$' + fmt(playerMoney);
+function updateStatsDisplay() {
+    const label = document.getElementById('mode-label');
+    const moves = document.getElementById('moves-count');
+    if (label) {
+        label.innerText = gameMode === 'broke'
+            ? `💸 Broke Mode (+$${fmt(gameIncome)}/move)`
+            : 'Classic Mode';
+    }
+    if (moves) moves.innerText = `Moves: ${movesSurvived}`;
 }
 
-function showFloatingText(text, color) {
+function updateMoneyDisplay() {
+    document.getElementById('money-amount').innerText = '$' + fmt(playerMoney);
+    updateStatsDisplay();
+}
+
+function showFloatingText(text, color, top) {
     const container = document.getElementById('floating-text-container');
     if (!container) return;
     const el = document.createElement('div');
@@ -46,7 +63,7 @@ function showFloatingText(text, color) {
     el.innerText = text;
     el.style.color = color || '#4caf50';
     el.style.left = '50%';
-    el.style.top = '50%';
+    el.style.top = top || '50%';
     container.appendChild(el);
     setTimeout(() => el.remove(), 2000);
 }
@@ -105,7 +122,12 @@ function onMove(orig, dest) {
             const color = qualityColors[data.quality] || '#4caf50';
             const label = data.quality.charAt(0).toUpperCase() + data.quality.slice(1);
             showFloatingText(`+$${fmt(data.reward)} (${label})`, color);
+            if (data.income) {
+                setTimeout(() => showFloatingText(`+$${fmt(data.income)} income`, '#ffd54f', '38%'), 350);
+            }
         }
+
+        if (data.moves_survived !== undefined) movesSurvived = data.moves_survived;
 
         if (data.money !== undefined) {
             playerMoney = data.money;
@@ -276,6 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 showFloatingText(data.error, '#f44336');
                 return;
             }
+            if (data.moves_survived !== undefined) movesSurvived = data.moves_survived;
             playerMoney = data.money;
             updateMoneyDisplay();
             showFloatingText(`-$${fmt(data.cost)}`, '#ff9800');
@@ -307,6 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 showFloatingText(data.error, '#f44336');
                 return;
             }
+            if (data.moves_survived !== undefined) movesSurvived = data.moves_survived;
             playerMoney = data.money;
             updateMoneyDisplay();
             chess.load(data.fen);
@@ -324,6 +348,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('close-modal').addEventListener('click', closeGameOverModal);
+
+    // Mode menu
+    document.querySelectorAll('.menu-card').forEach(card => {
+        card.addEventListener('click', () => startMode(card.dataset.mode));
+    });
+    document.getElementById('menu-btn').addEventListener('click', () => location.reload());
 
     // Custom Board Editor
     buildPalette();
@@ -344,6 +374,9 @@ document.addEventListener('DOMContentLoaded', () => {
     fetch('/get_state')
         .then(r => r.json())
         .then(data => {
+            gameMode = data.mode || 'classic';
+            gameIncome = data.income || 0;
+            movesSurvived = data.moves_survived || 0;
             playerMoney = data.money;
             updateMoneyDisplay();
             if (data.move_history) {
@@ -398,7 +431,7 @@ function triggerGameOverModal() {
         title.innerText = 'Checkmate!';
         if (playerLost) {
             title.style.color = '#ff5252';
-            subtitle.innerText = 'The bot defeated you.';
+            subtitle.innerText = `The bot defeated you. You made ${movesSurvived} move${movesSurvived === 1 ? '' : 's'}.`;
             reviveSection.style.display = 'block';
             startReviveCountdown();
         } else {
@@ -608,5 +641,44 @@ function startCustomGame() {
     .catch(err => {
         console.error('Custom start failed:', err);
         setEditorError('Server error - is the app running?');
+    });
+}
+
+// ---------- mode menu ----------
+
+function startMode(mode) {
+    fetch('/start_mode', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: mode })
+    })
+    .then(r => r.json().then(data => ({ ok: r.ok, data })))
+    .then(({ ok, data }) => {
+        if (!ok || data.error) {
+            showFloatingText(data.error || 'Could not start mode', '#f44336');
+            return;
+        }
+        gameMode = data.mode;
+        gameIncome = data.income;
+        movesSurvived = data.moves_survived || 0;
+        playerMoney = data.money;
+        chess.load(data.fen);
+        fenHistory = data.move_history.slice();
+        currentDisplayIndex = fenHistory.length - 1;
+        document.getElementById('custom-money').value = data.money;
+
+        closeGameOverModal();
+        clearShopSelection();
+        updateMoneyDisplay();
+        updateBoardState();
+        document.getElementById('mode-menu').classList.add('hidden');
+
+        if (gameMode === 'broke') {
+            showFloatingText(`Broke Mode: +$${fmt(gameIncome)} per move`, '#ffd54f');
+        }
+    })
+    .catch(err => {
+        console.error('Start mode failed:', err);
+        showFloatingText('Server error!', '#f44336');
     });
 }

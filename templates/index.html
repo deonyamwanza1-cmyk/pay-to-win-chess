@@ -9,6 +9,26 @@
 </head>
 <body>
 
+    <!-- Mode menu (shown on every page load) -->
+    <div id="mode-menu" class="menu-overlay">
+        <div class="menu-box">
+            <h1>♟ Pay to Win Chess</h1>
+            <p class="menu-sub">Choose your mode</p>
+            <div class="menu-cards">
+                <button type="button" class="menu-card" data-mode="classic">
+                    <span class="menu-card-title">Classic</span>
+                    <span class="menu-card-money">Start with $500,000</span>
+                    <span class="menu-card-desc">Buy your army, then try to beat Stockfish. Money only comes from playing good moves.</span>
+                </button>
+                <button type="button" class="menu-card broke" data-mode="broke">
+                    <span class="menu-card-title">💸 Broke Mode</span>
+                    <span class="menu-card-money">Start with $0</span>
+                    <span class="menu-card-desc">Lone king, no money. You earn <b>+$6,000 every move</b> plus half the normal move rewards. <b>One purchase per turn.</b> How long can you survive?</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div class="layout-wrapper">
         <div class="board-section" style="position: relative;">
             <div id="myBoard"></div>
@@ -26,6 +46,7 @@
             </div>
 
             <div class="mode-bar">
+                <button id="menu-btn" class="mode-btn">☰ Menu</button>
                 <button id="open-editor-btn" class="mode-btn">🛠 Custom Board Editor</button>
             </div>
         </div>
@@ -44,6 +65,11 @@
             <div class="money-display">
                 <span class="money-icon">💰</span>
                 <span id="money-amount">$500,000</span>
+            </div>
+
+            <div class="stats-bar">
+                <span id="mode-label">Classic Mode</span>
+                <span id="moves-count">Moves: 0</span>
             </div>
 
             <div class="middle-controls-group">

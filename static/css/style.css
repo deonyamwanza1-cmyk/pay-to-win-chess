@@ -502,3 +502,65 @@ cg-board {
 .editor-start:hover { background-color: #45a049; }
 .editor-cancel { flex: 1; background-color: #30363d; }
 .editor-cancel:hover { background-color: #444c56; }
+
+/* ---------- Mode menu & stats ---------- */
+
+.stats-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #161b22;
+    border: 2px solid #30363d;
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #8b949e;
+    flex-shrink: 0;
+}
+
+#moves-count { color: #ffffff; }
+
+.mode-bar { gap: 10px; }
+
+.menu-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle at center, #1e2530 0%, #0d1117 100%);
+}
+
+.menu-box { text-align: center; padding: 20px; }
+
+.menu-box h1 { margin: 0 0 6px 0; font-size: 2.6rem; }
+
+.menu-sub { margin: 0 0 28px 0; color: #8b949e; font-size: 1.1rem; }
+
+.menu-cards { display: flex; gap: 24px; justify-content: center; }
+
+.menu-card {
+    width: 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 24px 20px;
+    background-color: #161b22;
+    color: #ffffff;
+    border: 2px solid #30363d;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: center;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+.menu-card:hover { border-color: #4caf50; transform: translateY(-4px); }
+.menu-card.broke:hover { border-color: #ffd54f; }
+
+.menu-card-title { font-size: 1.6rem; font-weight: bold; }
+.menu-card-money { font-size: 1.05rem; font-weight: bold; color: #ffd54f; }
+.menu-card-desc { font-size: 0.9rem; color: #c9d1d9; line-height: 1.4; }
