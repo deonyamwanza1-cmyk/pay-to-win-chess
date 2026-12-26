@@ -1,0 +1,15 @@
+# Render Blueprint: in the Render dashboard, New > Blueprint > pick this repo.
+services:
+  - type: web
+    name: pay-to-win-chess
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PRODUCTION
+        value: "1"
+      # Each Stockfish needs about 300 MB. Raise this on a bigger plan.
+      - key: MAX_ENGINES
+        value: "1"

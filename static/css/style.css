@@ -564,3 +564,473 @@ cg-board {
 .menu-card-title { font-size: 1.6rem; font-weight: bold; }
 .menu-card-money { font-size: 1.05rem; font-weight: bold; color: #ffd54f; }
 .menu-card-desc { font-size: 0.9rem; color: #c9d1d9; line-height: 1.4; }
+
+/* ---------- Budget Ladder ---------- */
+
+/* Three mode cards: wrap on narrow screens instead of overflowing */
+.menu-overlay { overflow-y: auto; }
+.menu-box { max-width: 100%; box-sizing: border-box; }
+.menu-cards { flex-wrap: wrap; max-width: 920px; margin: 0 auto; }
+.menu-card { width: 270px; max-width: 100%; box-sizing: border-box; }
+.menu-card.ladder:hover { border-color: #ff9800; }
+
+/* Abilities section inside the shop panel */
+.abilities {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid #30363d;
+}
+
+.abilities h4 {
+    margin: 0 0 6px 0;
+    font-size: 0.85rem;
+    color: #ffd54f;
+    text-align: center;
+}
+
+.ability-row { display: flex; gap: 6px; }
+
+.ability-btn {
+    flex: 1;
+    background: #0d1117;
+    color: #ffffff;
+    border: 2px solid #4fc3f7;
+    border-radius: 6px;
+    padding: 6px 4px;
+    font-size: 0.78rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+.ability-btn:hover { background: #12202b; }
+.ability-btn.nuke { border-color: #ff5722; }
+.ability-btn.nuke:hover { background: #2b140d; }
+
+.ability-btn.armed {
+    background: #1d2a33;
+    box-shadow: 0 0 10px rgba(79, 195, 247, 0.6);
+}
+
+.ability-btn.nuke.armed {
+    background: #3a1a0d;
+    box-shadow: 0 0 10px rgba(255, 87, 34, 0.7);
+}
+
+/* Make room for the Abilities section in the fixed-height sidebar */
+#game-sidebar.ladder .player-avatar-large {
+    width: 52px;
+    height: 52px;
+    min-width: 52px;
+    min-height: 52px;
+}
+
+#game-sidebar.ladder .player-card { padding: 6px 14px; }
+#game-sidebar.ladder .shop-hint { margin-top: 4px; }
+
+/* Stage progression buttons in the game-over modal */
+#ladder-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+#ladder-actions button {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    color: #ffffff;
+    transition: background-color 0.2s;
+}
+
+#ladder-retry-btn { background-color: #d32f2f; }
+#ladder-retry-btn:hover { background-color: #b71c1c; }
+#ladder-next-btn { background-color: #ff9800; color: #1a1a1a; }
+#ladder-next-btn:hover { background-color: #fb8c00; }
+
+/* Orbital Nuke explosion over a 3x3 area of the board */
+.nuke-blast {
+    position: absolute;
+    width: 37.5%;
+    height: 37.5%;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0%, #ffeb3b 25%, #ff5722 55%, rgba(255, 87, 34, 0) 75%);
+    transform: translate(-50%, -50%);
+    animation: nukeBlast 1.1s ease-out forwards;
+    z-index: 40;
+}
+
+@keyframes nukeBlast {
+    0%   { opacity: 1; transform: translate(-50%, -50%) scale(0.2); }
+    40%  { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); }
+}
+
+/* ---------- Video-friendly layout upgrades ---------- */
+
+/* Compact history arrows share the stats row; Undo is a slim button */
+.stats-bar { gap: 8px; }
+.stats-bar .controls-panel { gap: 4px; }
+.stats-bar .controls-panel button {
+    padding: 2px 8px;
+    font-size: 0.8rem;
+    border-width: 1px;
+    border-radius: 4px;
+}
+.undo-home { flex-shrink: 0; }
+.undo-home .action-btn { padding: 6px 12px; font-size: 0.85rem; }
+#skip-stage-btn { padding: 6px 12px; font-size: 0.85rem; opacity: 0.8; }
+#skip-stage-btn:hover { opacity: 1; }
+
+/* 4-step ladder progress bar */
+.ladder-steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.ladder-step {
+    flex: 1;
+    text-align: center;
+    padding: 6px 4px;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    border: 2px solid #30363d;
+    background: #161b22;
+    color: #6e7681;
+    opacity: 0.7;
+    white-space: nowrap;
+}
+
+.ladder-step.done {
+    color: #4caf50;
+    border-color: #2e7d32;
+    background: #10241a;
+    opacity: 1;
+}
+
+.ladder-step.active {
+    color: #1a1a1a;
+    background: linear-gradient(135deg, #ffd54f, #ffb300);
+    border-color: #ffd54f;
+    box-shadow: 0 0 12px rgba(255, 213, 79, 0.6);
+    opacity: 1;
+}
+
+.ladder-arrow { color: #6e7681; font-weight: bold; }
+
+/* Ladder-mode sidebar: bigger money + piece icons, tighter spacing */
+#game-sidebar.ladder .money-display { font-size: 1.6rem; }
+#game-sidebar.ladder .shop-panel { padding: 8px 10px; }
+#game-sidebar.ladder .piece-symbol { font-size: 2.3rem; line-height: 1.1; }
+#game-sidebar.ladder .piece-cost { font-size: 0.85rem; }
+#game-sidebar.ladder .undo-home { display: none; }   /* Undo moves into the Abilities row */
+
+/* Affordable items glow, unaffordable ones dim */
+#game-sidebar.ladder .shop-item.affordable {
+    border-color: #4caf50;
+    box-shadow: 0 0 8px rgba(76, 175, 80, 0.45);
+}
+
+#game-sidebar.ladder .shop-item.selected {
+    border-color: #ffd54f;
+    box-shadow: 0 0 10px rgba(255, 213, 79, 0.6);
+}
+
+#game-sidebar.ladder .shop-item.unaffordable,
+#game-sidebar.ladder .ability-btn.unaffordable,
+#game-sidebar.ladder .action-btn.unaffordable {
+    opacity: 0.35;
+    filter: grayscale(0.6);
+    box-shadow: none;
+}
+
+#game-sidebar.ladder .shop-item.unaffordable { border-color: #30363d; }
+#game-sidebar.ladder .shop-item.unaffordable:hover,
+#game-sidebar.ladder .ability-btn.unaffordable:hover { transform: none; }
+
+/* Abilities as power-up cards */
+.abilities { margin-top: 6px; padding-top: 4px; }
+.abilities h4 { margin-bottom: 4px; font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; }
+
+.ability-row .ability-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 4px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+}
+
+.ability-icon { font-size: 1.8rem; line-height: 1; }
+.ability-name { font-weight: bold; font-size: 0.8rem; }
+
+.ability-price {
+    background: rgba(0, 0, 0, 0.45);
+    border-radius: 999px;
+    padding: 1px 8px;
+    font-size: 0.75rem;
+    color: #ffd54f;
+}
+
+.ability-btn.freeze {
+    background: linear-gradient(160deg, #16394d, #0d1b26);
+    border-color: #4fc3f7;
+    box-shadow: 0 0 8px rgba(79, 195, 247, 0.35);
+}
+
+.ability-btn.nuke {
+    background: linear-gradient(160deg, #5a1f0d, #2a0d07);
+    border-color: #ff5722;
+    box-shadow: 0 0 8px rgba(255, 87, 34, 0.45);
+}
+
+.ability-btn.freeze:hover { background: linear-gradient(160deg, #16394d, #0d1b26); filter: brightness(1.25); }
+.ability-btn.nuke:hover { background: linear-gradient(160deg, #5a1f0d, #2a0d07); filter: brightness(1.25); }
+.ability-btn.freeze.armed { box-shadow: 0 0 16px rgba(79, 195, 247, 0.9); filter: brightness(1.3); }
+.ability-btn.nuke.armed { box-shadow: 0 0 16px rgba(255, 87, 34, 0.95); filter: brightness(1.3); }
+
+/* Undo as a slim card in the Abilities row */
+.ability-row .action-btn {
+    flex: 0.8;
+    width: auto;
+    padding: 6px 4px;
+    font-size: 0.8rem;
+    line-height: 1.2;
+    border-radius: 8px;
+}
+
+/* Nuke targeting reticle: shows the exact 3x3 blast radius under the cursor */
+#nuke-reticle {
+    position: absolute;
+    width: 37.5%;
+    height: 37.5%;
+    transform: translate(-50%, -50%);
+    border: 3px dashed #ff5722;
+    background: rgba(255, 87, 34, 0.25);
+    box-shadow: inset 0 0 18px rgba(255, 87, 34, 0.7);
+    pointer-events: none;
+    z-index: 30;
+    animation: reticlePulse 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes reticlePulse {
+    from { background: rgba(255, 87, 34, 0.18); }
+    to   { background: rgba(255, 87, 34, 0.38); }
+}
+
+/* ---------- Game-over modal polish ---------- */
+
+/* Slate card to match the sidebar */
+#game-over-modal {
+    background-color: #161b22;
+    border: 2px solid #30363d;
+    min-width: 360px;
+    padding: 30px 44px;
+}
+
+.ladder-recap {
+    margin: -6px 0 0 0;
+    font-size: 0.95rem;
+    font-weight: bold;
+    color: #ffd54f;
+}
+
+/* Stacked buttons: one hero action, one quiet secondary */
+#ladder-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+}
+
+#ladder-actions button.primary {
+    padding: 14px 20px;
+    font-size: 1.2rem;
+    color: #10150f;
+    background: linear-gradient(135deg, #43a047, #ffd54f);
+    box-shadow: 0 0 14px rgba(255, 213, 79, 0.45);
+}
+
+#ladder-actions button.primary:hover {
+    background: linear-gradient(135deg, #4caf50, #ffe082);
+    box-shadow: 0 0 20px rgba(255, 213, 79, 0.7);
+}
+
+#ladder-actions button.secondary {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    color: #c9d1d9;
+    background: transparent;
+    border: 2px solid #484f58;
+}
+
+#ladder-actions button.secondary:hover {
+    background: #21262d;
+    border-color: #8b949e;
+}
+
+/* ---------- Rent Mode ---------- */
+
+/* Four mode cards in a 2x2 grid (one column on narrow screens) */
+.menu-overlay { align-items: safe center; }
+.menu-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 320px));
+    justify-content: center;
+    gap: 18px;
+}
+.menu-cards .menu-card { width: 100%; padding: 18px 20px; gap: 8px; }
+.menu-card.rent:hover { border-color: #ff5252; }
+
+@media (max-width: 620px) {
+    .menu-cards { grid-template-columns: minmax(0, 320px); }
+}
+
+/* 3-pill stage indicator (reuses the ladder pills, slightly smaller) */
+.rent-steps { gap: 4px; }
+.rent-steps .ladder-step { flex: 1 1 auto; font-size: 0.8rem; }
+
+/* Rent Due card */
+.rent-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 12px;
+    border-radius: 10px;
+    border: 2px solid #ff9800;
+    background: linear-gradient(160deg, #3a2608, #1a1206);
+    flex-shrink: 0;
+}
+.rent-title { font-size: 0.85rem; font-weight: bold; letter-spacing: 0.08em; color: #c9d1d9; }
+.rent-amount { font-size: 2.4rem; font-weight: bold; color: #ffd54f; line-height: 1.1; }
+.rent-countdown { font-size: 1.1rem; font-weight: bold; color: #ffffff; }
+
+.rent-card.landlord { border-color: #4caf50; background: linear-gradient(160deg, #143d24, #0b1c11); }
+
+.rent-card.urgent {
+    border-color: #ff5252;
+    animation: rentPulse 0.7s ease-in-out infinite alternate;
+}
+.rent-card.urgent .rent-countdown { color: #ff5252; }
+
+@keyframes rentPulse {
+    from { box-shadow: 0 0 4px rgba(255, 82, 82, 0.3); }
+    to   { box-shadow: 0 0 22px rgba(255, 82, 82, 0.95); }
+}
+
+/* Stockfish's bank balance (Stage 3) */
+.bot-balance { font-size: 1.05rem; font-weight: bold; color: #ffd54f; white-space: nowrap; }
+
+/* Eviction banner and repossessed-square flash */
+.repo-banner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 92%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px;
+    text-align: center;
+    font-size: 1.6rem;
+    font-weight: 900;
+    background: rgba(120, 10, 10, 0.94);
+    border: 4px solid #ffd54f;
+    border-radius: 10px;
+    z-index: 60;
+    animation: repoSlam 2.8s ease-out forwards;
+}
+.repo-banner span:first-child { font-size: 2.2rem; color: #ffd54f; }
+.repo-banner.due { background: rgba(58, 38, 8, 0.95); }
+
+@keyframes repoSlam {
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(2); }
+    10%  { opacity: 1; transform: translate(-50%, -50%) scale(0.95); }
+    15%  { transform: translate(-50%, -50%) scale(1); }
+    85%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+
+.repo-flash {
+    position: absolute;
+    width: 12.5%;
+    height: 12.5%;
+    box-sizing: border-box;
+    border: 4px solid #ffd54f;
+    background: rgba(255, 30, 30, 0.75);
+    z-index: 45;
+    animation: repoFlash 0.6s ease-in-out 4 forwards;
+}
+
+@keyframes repoFlash {
+    0%, 100% { opacity: 0.15; }
+    50%      { opacity: 1; }
+}
+
+/* ---------- Even More Pay To Win ---------- */
+
+/* Fifth mode card: full width on top of the 2x2 grid */
+.menu-card.premium { grid-column: 1 / -1; border-color: #b388ff; }
+.menu-card.premium:hover { border-color: #ffd54f; }
+
+/* Powers: 2 rows of 3, Undo is the sixth card */
+#game-sidebar:not(.premium) .premium-only { display: none; }
+#game-sidebar.premium .ability-row { display: grid; grid-template-columns: repeat(3, 1fr); }
+#game-sidebar.premium .ability-row .ability-btn { padding: 4px 2px; gap: 1px; }
+#game-sidebar.premium .ability-icon { font-size: 1.3rem; }
+#game-sidebar.premium .ability-name { font-size: 0.75rem; white-space: nowrap; }
+#game-sidebar.premium .piece-symbol { font-size: 1.8rem; }
+#game-sidebar.premium .shop-item { padding: 3px 4px; }
+
+.ability-btn.steal { background: linear-gradient(160deg, #4d3d0d, #211a06); border-color: #ffd54f; }
+.ability-btn.bribe { background: linear-gradient(160deg, #1a4d2e, #0b1f13); border-color: #81c784; }
+.ability-btn.teleport { background: linear-gradient(160deg, #3a2263, #170d29); border-color: #b388ff; }
+.ability-btn.steal:hover, .ability-btn.bribe:hover, .ability-btn.teleport:hover { filter: brightness(1.25); }
+.ability-btn.steal.armed { box-shadow: 0 0 16px rgba(255, 213, 79, 0.9); filter: brightness(1.3); }
+.ability-btn.bribe.armed { box-shadow: 0 0 16px rgba(129, 199, 132, 0.9); filter: brightness(1.3); }
+.ability-btn.teleport.armed { box-shadow: 0 0 16px rgba(179, 136, 255, 0.95); filter: brightness(1.3); }
+
+/* Price tags on Stockfish's pieces while Buy Their Piece is active */
+.price-tag {
+    position: absolute;
+    width: 12.5%;
+    height: 12.5%;
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 3px;
+    border: 3px solid #ffd54f;
+    font-size: 1rem;
+    font-weight: 900;
+    color: #ffd54f;
+    text-shadow: 0 0 4px #000, 0 0 4px #000, 1px 1px 0 #000, -1px -1px 0 #000;
+    z-index: 30;
+}
+.price-tag.unaffordable { border-color: transparent; color: #ff8a80; opacity: 0.75; }
+
+/* ---------- Phones and narrow windows: board on top, shop underneath ---------- */
+@media (max-width: 1080px) {
+    body { height: auto; min-height: 100vh; align-items: flex-start; }
+    .layout-wrapper { flex-direction: column; gap: 14px; padding: 10px; width: 100%; box-sizing: border-box; }
+    #myBoard { width: min(600px, calc(100vw - 20px)); height: min(600px, calc(100vw - 20px)); }
+    .sidebar-section { width: min(600px, 100%); height: auto; }
+    .mode-bar { position: static; transform: none; margin-top: 10px; width: auto; justify-content: center; flex-wrap: wrap; }
+    body { overflow-x: hidden; }
+    #game-over-modal { min-width: 0; width: 92%; box-sizing: border-box; }
+}
+@media (max-width: 620px) {
+    .menu-box h1 { font-size: 1.9rem; }
+    .price-tag { font-size: 0.6rem; border-width: 2px; padding-bottom: 1px; }
+}

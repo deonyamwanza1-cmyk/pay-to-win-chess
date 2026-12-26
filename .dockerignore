@@ -1,0 +1,7 @@
+.git
+.gitignore
+.dockerignore
+stockfish.exe
+__pycache__
+*.pyc
+render.yaml

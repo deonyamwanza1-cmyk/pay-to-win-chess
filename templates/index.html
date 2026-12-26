@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Buy your army, bribe the bot and try to beat Stockfish.">
     <title>Pay to Win Chess</title>
     <link rel="stylesheet" href="https://unpkg.com/chessground@9.0.4/assets/chessground.base.css">
     <link rel="stylesheet" href="https://unpkg.com/chessground@9.0.4/assets/chessground.cburnett.css">
@@ -15,6 +17,11 @@
             <h1>♟ Pay to Win Chess</h1>
             <p class="menu-sub">Choose your mode</p>
             <div class="menu-cards">
+                <button type="button" class="menu-card premium" data-mode="premium">
+                    <span class="menu-card-title">💎 Even More Pay To Win</span>
+                    <span class="menu-card-money">$500,000 and a much bigger shop</span>
+                    <span class="menu-card-desc">Start with a lone king. <b>Buy Stockfish's own pieces, move twice, drop a nuke, bribe it to blunder or teleport</b>. Just don't run out of money.</span>
+                </button>
                 <button type="button" class="menu-card" data-mode="classic">
                     <span class="menu-card-title">Classic</span>
                     <span class="menu-card-money">Start with $500,000</span>
@@ -24,6 +31,16 @@
                     <span class="menu-card-title">💸 Broke Mode</span>
                     <span class="menu-card-money">Start with $0</span>
                     <span class="menu-card-desc">Lone king, no money. You earn <b>+$6,000 every move</b> plus half the normal move rewards. <b>One purchase per turn.</b> How long can you survive?</span>
+                </button>
+                <button type="button" class="menu-card ladder" data-mode="ladder">
+                    <span class="menu-card-title">🏆 Budget Ladder</span>
+                    <span class="menu-card-money">$10 → $10,000</span>
+                    <span class="menu-card-desc">Beat Stockfish in <b>4 stages</b> with budgets of <b>$10, $100, $1,000 and $10,000</b>. Cheap prices, no move rewards. Unlock <b>Freeze</b> and <b>Orbital Nuke</b> abilities as you climb.</span>
+                </button>
+                <button type="button" class="menu-card rent" data-mode="rent">
+                    <span class="menu-card-title">🏠 Rent Mode</span>
+                    <span class="menu-card-money">Pay up every 5 moves</span>
+                    <span class="menu-card-desc">Earn only from captures and checks, or get your pieces repossessed. <b>Broke Tenant → Getting By → Become the Landlord</b> and repo Stockfish's pieces.</span>
                 </button>
             </div>
         </div>
@@ -38,16 +55,22 @@
                 <span id="close-modal" class="close-button">&times;</span>
                 <h2 id="game-over-title">Checkmate!</h2>
                 <p id="game-over-subtitle">The bot wins.</p>
+                <p id="ladder-recap" class="ladder-recap hidden"></p>
                 <div id="revive-section">
                     <p id="revive-timer">Revive available for <span id="countdown">10</span>s</p>
                     <button id="revive-btn">Revive King ($50,000)</button>
                 </div>
-                <button onclick="location.reload()">Play Again</button>
+                <div id="ladder-actions" class="hidden">
+                    <button type="button" id="ladder-next-btn" class="primary">Next Stage →</button>
+                    <button type="button" id="ladder-retry-btn" class="secondary">Retry Stage 1</button>
+                </div>
+                <button id="play-again-btn" onclick="location.reload()">Play Again</button>
             </div>
 
             <div class="mode-bar">
                 <button id="menu-btn" class="mode-btn">☰ Menu</button>
                 <button id="open-editor-btn" class="mode-btn">🛠 Custom Board Editor</button>
+                <button id="skip-stage-btn" class="mode-btn hidden" title="Jump to the next ladder stage (recording helper)">Next Stage »</button>
             </div>
         </div>
 
@@ -58,6 +81,8 @@
                     <div class="player-text">
                         <span class="player-name">Stockfish</span>
                         <span id="bot-elo-display" class="player-details" style="color: #ff5252;">3200 ELO</span>
+                        <!-- Rent Mode Stage 3 only -->
+                        <span id="bot-balance" class="bot-balance hidden">💰 Bot Balance: $25,000</span>
                     </div>
                 </div>
             </div>
@@ -67,19 +92,28 @@
                 <span id="money-amount">$500,000</span>
             </div>
 
+            <!-- 4-step Budget Ladder progress (filled in by script.js, ladder mode only) -->
+            <div id="ladder-steps" class="ladder-steps hidden"></div>
+
+            <!-- 3-stage Rent Mode progress (filled in by script.js) -->
+            <div id="rent-steps" class="ladder-steps rent-steps hidden"></div>
+
             <div class="stats-bar">
                 <span id="mode-label">Classic Mode</span>
-                <span id="moves-count">Moves: 0</span>
-            </div>
-
-            <div class="middle-controls-group">
                 <div class="controls-panel">
                     <button onclick="goToMove(0)" title="Start">|&lt;</button>
                     <button onclick="changeMove(-1)" title="Previous">&lt;</button>
                     <button onclick="changeMove(1)" title="Next">&gt;</button>
                     <button onclick="goToMove('end')" title="Current Position">&gt;|</button>
                 </div>
-                <button id="undo-btn" class="action-btn">Undo Move ($20,000)</button>
+                <span id="moves-count">Moves: 0</span>
+            </div>
+
+            <!-- Rent Mode only -->
+            <div id="rent-card" class="rent-card hidden">
+                <span id="rent-title" class="rent-title">YOUR RENT DUE</span>
+                <span id="rent-amount" class="rent-amount">$50,000</span>
+                <span id="rent-countdown" class="rent-countdown">in 5 moves</span>
             </div>
 
             <div class="shop-panel">
@@ -107,6 +141,43 @@
                     </div>
                 </div>
                 <p class="shop-hint" id="shop-hint">Buy your army! Select a piece, then click an empty square</p>
+
+                <!-- Abilities (Budget Ladder and Even More Pay To Win) -->
+                <div id="abilities-section" class="abilities hidden">
+                    <h4 id="abilities-title">Abilities</h4>
+                    <div class="ability-row">
+                        <button type="button" id="steal-btn" class="ability-btn steal premium-only">
+                            <span class="ability-icon">🤝</span>
+                            <span class="ability-name" id="steal-name">Buy Their Piece</span>
+                            <span class="ability-price" id="steal-price">from $15,000</span>
+                        </button>
+                        <button type="button" id="freeze-btn" class="ability-btn freeze">
+                            <span class="ability-icon" id="freeze-icon">❄️</span>
+                            <span class="ability-name" id="freeze-name">Freeze Turn</span>
+                            <span class="ability-price" id="freeze-price">$250</span>
+                        </button>
+                        <button type="button" id="nuke-btn" class="ability-btn nuke">
+                            <span class="ability-icon">☢️</span>
+                            <span class="ability-name" id="nuke-name">Orbital Nuke</span>
+                            <span class="ability-price" id="nuke-price">$2,500</span>
+                        </button>
+                        <button type="button" id="bribe-btn" class="ability-btn bribe premium-only">
+                            <span class="ability-icon">💵</span>
+                            <span class="ability-name" id="bribe-name">Bribe Stockfish</span>
+                            <span class="ability-price" id="bribe-price">$65,000</span>
+                        </button>
+                        <button type="button" id="teleport-btn" class="ability-btn teleport premium-only">
+                            <span class="ability-icon">🌀</span>
+                            <span class="ability-name" id="teleport-name">Teleport</span>
+                            <span class="ability-price" id="teleport-price">$25,000</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Undo lives here normally; script.js moves it into the Abilities row when there is one -->
+            <div id="undo-home" class="undo-home">
+                <button id="undo-btn" class="action-btn">Undo Move ($20,000)</button>
             </div>
 
             <div class="player-card">
